@@ -37,10 +37,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/chetan1804/promptcheck"
-Repository = "https://github.com/chetan1804/promptcheck"
-Issues = "https://github.com/chetan1804/promptcheck/issues"
-Changelog = "https://github.com/chetan1804/promptcheck/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/chetan1804/promptcheck-cli"
+Repository = "https://github.com/chetan1804/promptcheck-cli"
+Issues = "https://github.com/chetan1804/promptcheck-cli/issues"
+Changelog = "https://github.com/chetan1804/promptcheck-cli/blob/main/CHANGELOG.md"
 
 [project.scripts]
 promptcheck = "promptcheck.cli:app"

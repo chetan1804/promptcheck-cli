@@ -1,6 +1,6 @@
 # promptcheck
 
-[![CI](https://github.com/chetan1804/promptcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/chetan1804/promptcheck/actions/workflows/ci.yml)
+[![CI](https://github.com/chetan1804/promptcheck-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/chetan1804/promptcheck-cli/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/promptcheck-cli.svg)](https://pypi.org/project/promptcheck-cli/)
 [![Python](https://img.shields.io/pypi/pyversions/promptcheck-cli.svg)](https://pypi.org/project/promptcheck-cli/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -383,7 +383,7 @@ dashboard.
 - `promptcheck watch` to rerun on prompt file changes
 - Dataset-driven tests from CSV/JSONL files
 
-Ideas and votes are welcome in [issues](https://github.com/chetan1804/promptcheck/issues).
+Ideas and votes are welcome in [issues](https://github.com/chetan1804/promptcheck-cli/issues).
 
 ## Contributing
 

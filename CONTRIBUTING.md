@@ -8,8 +8,8 @@ provider integrations are all welcome.
 You need [uv](https://docs.astral.sh/uv/). Everything else, Python included, is installed by uv.
 
 ```bash
-git clone https://github.com/chetan1804/promptcheck
-cd promptcheck
+git clone https://github.com/chetan1804/promptcheck-cli
+cd promptcheck-cli
 uv sync                      # creates .venv with runtime + dev dependencies
 uv run promptcheck --help
 ```

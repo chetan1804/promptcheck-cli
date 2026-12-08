@@ -26,5 +26,5 @@ All notable changes to this project are documented here. The format follows
 - pytest plugin that collects `*.promptcheck.yaml` files.
 - Python API: `load_suite`, `run_suite`, `run_suite_async`.
 
-[Unreleased]: https://github.com/chetan1804/promptcheck/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/chetan1804/promptcheck/releases/tag/v0.1.0
+[Unreleased]: https://github.com/chetan1804/promptcheck-cli/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/chetan1804/promptcheck-cli/releases/tag/v0.1.0
