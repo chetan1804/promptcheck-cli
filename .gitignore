@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Virtualenvs / tooling
+.venv/
+venv/
+.python-version
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# promptcheck
+.promptcheck/
+promptcheck-report.*
+project_prompt.txt
+PLAN.md
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

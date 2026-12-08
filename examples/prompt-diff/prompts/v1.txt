@@ -1,0 +1,3 @@
+Classify the message as spam or ham. Reply with one word.
+
+Message: {{message}}

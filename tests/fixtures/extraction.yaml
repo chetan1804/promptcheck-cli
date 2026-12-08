@@ -1,0 +1,52 @@
+description: JSON extraction with a schema and a judge
+prompts:
+  extract: |
+    Extract the person as JSON with keys name (string) and age (integer).
+    Text: {{text}}
+providers:
+  - id: model
+    type: mock
+    responses:
+      - match: "<rubric>"
+        output: '{"score": 4, "reason": "accurate"}'
+      - match: "Ada"
+        output: |
+          ```json
+          {"name": "Ada", "age": 36}
+          ```
+      - match: "Linus"
+        output: '{"name": "Linus", "age": "fifty"}'
+    default_response: "no json here"
+  - id: strict-judge
+    type: mock
+    default_response: '{"score": 2, "reason": "too terse"}'
+judge:
+  provider: model
+  threshold: 4
+defaults:
+  assert:
+    - type: json_schema
+      value:
+        type: object
+        required: [name, age]
+        properties:
+          name: {type: string}
+          age: {type: integer}
+tests:
+  - description: valid person
+    vars: {text: "Ada is 36 years old."}
+    assert:
+      - type: llm_judge
+        value: The JSON matches the person in the text.
+  - description: wrong age type
+    vars: {text: "Linus is fifty."}
+  - description: strict judge fails
+    vars: {text: "Ada is 36 years old."}
+    assert:
+      - type: llm_judge
+        rubric: Be extremely detailed.
+        provider: strict-judge
+      - type: llm_judge
+        value: Lenient judge with low threshold.
+        provider: strict-judge
+        threshold: 2

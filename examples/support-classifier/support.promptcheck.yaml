@@ -1,0 +1,86 @@
+# Customer-support ticket classifier.
+#
+#   promptcheck run examples/support-classifier/support.promptcheck.yaml -p mock     # offline
+#   promptcheck run examples/support-classifier/support.promptcheck.yaml -p ollama   # real model
+#
+# Ollama: install from https://ollama.com, then `ollama pull llama3.2`.
+description: Support ticket classifier
+
+prompts:
+  classify:
+    file: prompts/classify.txt
+
+providers:
+  - id: ollama
+    type: openai_compat
+    base_url: http://localhost:11434/v1
+    model: llama3.2
+    temperature: 0
+    max_tokens: 10
+  # Offline stand-in so the suite runs anywhere (CI, laptops without a GPU).
+  - id: mock
+    type: mock
+    responses:
+      - match: "charged|invoice|refund"
+        output: billing
+      - match: "crash|error|login page"
+        output: technical
+      - match: "package|delivery|tracking"
+        output: shipping
+      - match: "password|email address|delete my account"
+        output: account
+    default_response: other
+
+defaults:
+  assert:
+    # every answer must be one bare category word
+    - type: regex
+      value: "^\\s*(billing|technical|shipping|account|other)\\s*$"
+      ignore_case: true
+    - type: max_length
+      value: 12
+
+tests:
+  - description: double charge is billing
+    vars:
+      message: I was charged twice for my subscription this month.
+    assert:
+      - type: icontains
+        value: billing
+
+  - description: refund request is billing
+    vars:
+      message: How do I get a refund for the order I cancelled?
+    assert:
+      - type: icontains
+        value: billing
+
+  - description: app crash is technical
+    vars:
+      message: The app crashes every time I open the settings screen.
+    assert:
+      - type: icontains
+        value: technical
+
+  - description: late package is shipping
+    vars:
+      message: My package was supposed to arrive Monday and tracking hasn't updated.
+    assert:
+      - type: icontains
+        value: shipping
+
+  - description: password reset is account
+    vars:
+      message: I forgot my password and the reset email never arrives.
+    assert:
+      - type: icontains
+        value: account
+
+  - description: small talk is other
+    vars:
+      message: Just wanted to say your team is awesome!
+    assert:
+      - type: icontains
+        value: other
+      - type: not_contains
+        value: billing

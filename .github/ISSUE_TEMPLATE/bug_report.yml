@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in promptcheck does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report a bug! Please fill in as much as you can.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: suite
+    attributes:
+      label: Minimal suite to reproduce
+      description: The smallest YAML suite that shows the problem. A `mock` provider is ideal.
+      render: yaml
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and output
+      description: The exact command and its full output (including any traceback).
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: promptcheck version
+      description: Output of `promptcheck --version`
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version and OS
+      placeholder: Python 3.12, macOS 15
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Model provider
+      placeholder: Ollama llama3.2 / OpenAI-compatible server / mock

@@ -1,0 +1,10 @@
+Extract the order details from the email below.
+
+Return ONLY a JSON object with these keys:
+- "customer": the customer's full name (string)
+- "order_id": the order number, digits only (string)
+- "items": list of objects with "name" (string) and "quantity" (integer)
+- "urgent": true if the customer asks for anything to be expedited, else false
+
+Email:
+{{email}}

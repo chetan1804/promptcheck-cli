@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="promptcheck {{ version }}">
+<title>promptcheck · {{ run.suite }}</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --border: #e3e3e0;
+    --pass: #1a7f45; --pass-bg: #e6f4ec; --fail: #c4302b; --fail-bg: #fbe9e8;
+    --error: #a15c00; --error-bg: #fdf1dc; --accent: #3b5bdb; --code-bg: #f2f2ef;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --panel: #1c1c1f; --text: #ececec; --muted: #9a9aa0; --border: #2e2e33;
+      --pass: #4cc38a; --pass-bg: #15291f; --fail: #ff6b63; --fail-bg: #331a19;
+      --error: #f0b44c; --error-bg: #30260f; --accent: #8ea2ff; --code-bg: #232327;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; }
+  header h1 { font-size: 22px; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+           gap: 12px; margin: 24px 0; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+          padding: 14px 16px; }
+  .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase;
+                 letter-spacing: .04em; }
+  .card .value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .card.pass .value { color: var(--pass); } .card.fail .value { color: var(--fail); }
+  .card.error .value { color: var(--error); }
+  .bar { height: 6px; border-radius: 3px; background: var(--fail-bg); overflow: hidden;
+         margin-top: 8px; }
+  .bar span { display: block; height: 100%; background: var(--pass); }
+  section { background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+            padding: 16px; margin-bottom: 20px; }
+  section h2 { font-size: 15px; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
+           vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase;
+       letter-spacing: .03em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .matrix td.rate { font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; min-width: 52px; text-align: center; font-size: 11px;
+           font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .badge.pass { color: var(--pass); background: var(--pass-bg); }
+  .badge.fail { color: var(--fail); background: var(--fail-bg); }
+  .badge.error { color: var(--error); background: var(--error-bg); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .filters button, .filters select, .filters input {
+    font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 10px; }
+  .filters button { cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent);
+                                          color: #fff; }
+  .filters input { flex: 1; min-width: 180px; }
+  .filters .count { color: var(--muted); margin-left: auto; }
+  tr.case { cursor: pointer; }
+  tr.case:hover { background: var(--bg); }
+  tr.case td:first-child::before { content: "▸"; display: inline-block; width: 14px;
+                                   color: var(--muted); transition: transform .15s; }
+  tr.case.open td:first-child::before { transform: rotate(90deg); }
+  tr.detail td { background: var(--bg); padding: 14px 16px; }
+  tr.detail[hidden] { display: none; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 800px) { .detail-grid { grid-template-columns: 1fr; } }
+  .detail h3 { font-size: 12px; text-transform: uppercase; color: var(--muted); margin: 0 0 6px;
+               letter-spacing: .03em; }
+  pre { margin: 0; padding: 10px 12px; background: var(--code-bg); border-radius: 6px;
+        border: 1px solid var(--border); font: 12.5px/1.5 var(--mono); white-space: pre-wrap;
+        word-break: break-word; max-height: 360px; overflow: auto; }
+  ul.asserts { list-style: none; margin: 0; padding: 0; }
+  ul.asserts li { padding: 4px 0; display: flex; gap: 8px; align-items: baseline; }
+  ul.asserts code { font-family: var(--mono); font-size: 12.5px; }
+  .muted { color: var(--muted); }
+  .msg { color: var(--muted); word-break: break-word; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
+  .empty { text-align: center; color: var(--muted); padding: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>promptcheck · {{ run.suite }}</h1>
+    <p>Run started {{ run.started_at.strftime("%Y-%m-%d %H:%M:%S UTC") }} ·
+       {{ run.prompts | length }} prompt(s) × {{ run.providers | length }} provider(s) ·
+       {{ "%.2f" | format(run.duration_ms / 1000) }}s</p>
+  </header>
+
+  <div class="cards">
+    <div class="card"><div class="label">Total</div><div class="value">{{ s.total }}</div></div>
+    <div class="card pass"><div class="label">Passed</div><div class="value">{{ s.passed }}</div></div>
+    <div class="card fail"><div class="label">Failed</div><div class="value">{{ s.failed }}</div></div>
+    <div class="card error"><div class="label">Errors</div><div class="value">{{ s.errors }}</div></div>
+    <div class="card">
+      <div class="label">Pass rate</div>
+      <div class="value">{{ "%.0f" | format(s.pass_rate * 100) }}%</div>
+      <div class="bar"><span style="width: {{ "%.1f" | format(s.pass_rate * 100) }}%"></span></div>
+    </div>
+  </div>
+
+  {% if matrix | length > 1 %}
+  <section>
+    <h2>By prompt and provider</h2>
+    <table class="matrix">
+      <thead><tr><th>Prompt</th><th>Provider</th><th class="num">Passed</th><th class="num">Total</th><th>Pass rate</th></tr></thead>
+      <tbody>
+      {% for row in matrix %}
+        <tr>
+          <td>{{ row.prompt }}</td><td>{{ row.provider }}</td>
+          <td class="num">{{ row.passed }}</td><td class="num">{{ row.total }}</td>
+          <td class="rate">{{ "%.0f" | format(row.rate * 100) }}%
+            <div class="bar"><span style="width: {{ "%.1f" | format(row.rate * 100) }}%"></span></div></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  <section>
+    <h2>Results</h2>
+    <div class="filters" role="toolbar" aria-label="Filter results">
+      <button type="button" data-status="all" aria-pressed="true">All</button>
+      <button type="button" data-status="pass" aria-pressed="false">Passed</button>
+      <button type="button" data-status="fail" aria-pressed="false">Failed</button>
+      <button type="button" data-status="error" aria-pressed="false">Errors</button>
+      <select id="f-prompt" aria-label="Prompt">
+        <option value="">All prompts</option>
+        {% for p in run.prompts %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+      </select>
+      <select id="f-provider" aria-label="Provider">
+        <option value="">All providers</option>
+        {% for p in run.providers %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+      </select>
+      <input id="f-search" type="search" placeholder="Search tests, outputs, messages…" aria-label="Search">
+      <span class="count" id="f-count"></span>
+    </div>
+    <table id="results">
+      <thead><tr><th>Status</th><th>Test</th><th>Prompt</th><th>Provider</th><th class="num">Latency</th><th>Failures</th></tr></thead>
+      {% for r in run.results %}
+      <tbody class="case-group" data-status="{{ r.status }}" data-prompt="{{ r.prompt }}" data-provider="{{ r.provider }}">
+        <tr class="case" tabindex="0" aria-expanded="false">
+          <td><span class="badge {{ r.status }}">{{ r.status | upper }}</span></td>
+          <td>{{ r.description }}</td>
+          <td>{{ r.prompt }}</td>
+          <td>{{ r.provider }}</td>
+          <td class="num">{% if r.latency_ms is not none %}{{ "%.0f" | format(r.latency_ms) }} ms{% if r.cached %} <span class="muted">(cache)</span>{% endif %}{% else %}–{% endif %}</td>
+          <td class="msg">{% if r.error %}{{ r.error | truncate(120) }}{% else %}{% for a in r.failures %}{{ a.type }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</td>
+        </tr>
+        <tr class="detail" hidden>
+          <td colspan="6" class="detail">
+            <div class="detail-grid">
+              <div>
+                <h3>Prompt</h3>
+                <pre>{{ r.rendered_prompt }}</pre>
+              </div>
+              <div>
+                <h3>Output</h3>
+                {% if r.error %}<pre>{{ r.error }}</pre>{% else %}<pre>{{ r.output }}</pre>{% endif %}
+              </div>
+              <div>
+                <h3>Assertions</h3>
+                {% if r.assertions %}
+                <ul class="asserts">
+                  {% for a in r.assertions %}
+                  <li><span class="badge {{ 'pass' if a.passed else 'fail' }}">{{ 'PASS' if a.passed else 'FAIL' }}</span>
+                      <code>{{ a.type }}</code>{% if a.score is not none %} <span class="muted">score {{ a.score }}</span>{% endif %}
+                      {% if a.message %}<span class="msg">{{ a.message }}</span>{% endif %}</li>
+                  {% endfor %}
+                </ul>
+                {% else %}<p class="muted">No assertions ran.</p>{% endif %}
+              </div>
+              <div>
+                <h3>Variables</h3>
+                <pre>{{ r.vars | tojson(indent=2) }}</pre>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+      {% endfor %}
+      <tbody id="no-results" hidden><tr><td colspan="6" class="empty">No results match the filters.</td></tr></tbody>
+    </table>
+  </section>
+
+  <footer>Generated by promptcheck {{ version }}</footer>
+</main>
+<script>
+(function () {
+  var groups = Array.prototype.slice.call(document.querySelectorAll("tbody.case-group"));
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".filters button"));
+  var prompt = document.getElementById("f-prompt");
+  var provider = document.getElementById("f-provider");
+  var search = document.getElementById("f-search");
+  var count = document.getElementById("f-count");
+  var empty = document.getElementById("no-results");
+  var status = "all";
+
+  function apply() {
+    var q = search.value.trim().toLowerCase();
+    var shown = 0;
+    groups.forEach(function (g) {
+      var ok = (status === "all" || g.dataset.status === status) &&
+               (!prompt.value || g.dataset.prompt === prompt.value) &&
+               (!provider.value || g.dataset.provider === provider.value) &&
+               (!q || g.textContent.toLowerCase().indexOf(q) !== -1);
+      g.hidden = !ok;
+      if (ok) { shown += 1; }
+    });
+    empty.hidden = shown !== 0;
+    count.textContent = shown + " of " + groups.length + " shown";
+  }
+
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      status = b.dataset.status;
+      buttons.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      apply();
+    });
+  });
+  [prompt, provider].forEach(function (el) { el.addEventListener("change", apply); });
+  search.addEventListener("input", apply);
+
+  function toggle(row) {
+    var detail = row.nextElementSibling;
+    var open = detail.hidden;
+    detail.hidden = !open;
+    row.classList.toggle("open", open);
+    row.setAttribute("aria-expanded", String(open));
+  }
+  document.querySelectorAll("tr.case").forEach(function (row) {
+    row.addEventListener("click", function () { toggle(row); });
+    row.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(row); }
+    });
+  });
+  apply();
+})();
+</script>
+</body>
+</html>

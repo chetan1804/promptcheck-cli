@@ -1,0 +1,57 @@
+# Compare two prompt versions test by test:
+#
+#   promptcheck diff examples/prompt-diff/spam.promptcheck.yaml --base v1 --candidate v2 -p mock
+#
+# With the scripted mock, v2 fixes two cases and regresses one (it flags a real invoice as spam),
+# so the command exits 1, which is what you want a CI gate to do.
+# Use -p ollama to compare the prompts on a real model.
+description: Spam filter prompt v1 → v2
+
+prompts:
+  v1:
+    file: prompts/v1.txt
+  v2:
+    file: prompts/v2.txt
+
+providers:
+  - id: ollama
+    type: openai_compat
+    base_url: http://localhost:11434/v1
+    model: llama3.2
+    temperature: 0
+    max_tokens: 5
+  - id: mock
+    type: mock
+    responses:
+      # v2 ("Rules:") behaviour
+      - match: "Rules:[\\s\\S]*invoice"
+        output: spam
+      - match: "Rules:[\\s\\S]*(won a|bank account|offer)"
+        output: spam
+      - match: "Rules:"
+        output: ham
+      # v1 ("one word") behaviour
+      - match: "one word[\\s\\S]*won a"
+        output: spam
+      - match: "one word[\\s\\S]*bank account"
+        output: ham
+      - match: "one word[\\s\\S]*offer"
+        output: "Spam."
+    default_response: ham
+
+tests:
+  - description: prize scam
+    vars: {message: "Congratulations! You won a FREE cruise. Click here to claim."}
+    assert: [{type: equals, value: spam}]
+  - description: lunch plans
+    vars: {message: "Hey, are we still on for lunch tomorrow?"}
+    assert: [{type: equals, value: ham}]
+  - description: legitimate invoice
+    vars: {message: "Hi Sam, your invoice #4411 from Acme Plumbing is attached. Thanks!"}
+    assert: [{type: equals, value: ham}]
+  - description: bank phishing
+    vars: {message: "URGENT: verify your bank account now or it will be closed today."}
+    assert: [{type: equals, value: spam}]
+  - description: promo offer
+    vars: {message: "Limited offer: 90% off designer watches, today only!"}
+    assert: [{type: equals, value: spam}]

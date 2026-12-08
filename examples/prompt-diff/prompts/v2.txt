@@ -1,0 +1,7 @@
+Classify the message as spam or ham.
+Rules:
+- Phishing (requests to verify accounts, passwords or payment details) is spam.
+- Unsolicited promotions and prize notifications are spam.
+- Reply with exactly one lowercase word, spam or ham, with no punctuation.
+
+Message: {{message}}

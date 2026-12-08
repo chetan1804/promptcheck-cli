@@ -1,0 +1,88 @@
+# Structured extraction: the model must return JSON matching a schema.
+#
+#   promptcheck run examples/json-extraction/extraction.promptcheck.yaml -p mock
+#   promptcheck run examples/json-extraction/extraction.promptcheck.yaml -p ollama
+description: Order email → JSON extraction
+
+prompts:
+  extract:
+    system: You are a data extraction service. You output strict JSON and nothing else.
+    file: prompts/extract.txt
+
+providers:
+  - id: ollama
+    type: openai_compat
+    base_url: http://localhost:11434/v1
+    model: llama3.2
+    temperature: 0
+    max_tokens: 300
+  - id: mock
+    type: mock
+    responses:
+      # judge requests (llm_judge) contain a <rubric> block
+      - match: "<rubric>"
+        output: '{"score": 5, "reason": "All fields match the email."}'
+      - match: "Priya"
+        output: |
+          ```json
+          {"customer": "Priya Raman", "order_id": "48213",
+           "items": [{"name": "USB-C cable", "quantity": 2}], "urgent": true}
+          ```
+      - match: "Tomás"
+        output: >-
+          {"customer": "Tomás Ortega", "order_id": "99107",
+           "items": [{"name": "desk lamp", "quantity": 1}, {"name": "LED bulb", "quantity": 4}],
+           "urgent": false}
+
+judge:
+  # use a stronger model here if you have one; any declared provider id works
+  provider: ollama
+  threshold: 4
+
+defaults:
+  assert:
+    - type: json_valid
+    - type: json_schema
+      value:
+        type: object
+        required: [customer, order_id, items, urgent]
+        additionalProperties: false
+        properties:
+          customer: {type: string, minLength: 1}
+          order_id: {type: string, pattern: "^[0-9]+$"}
+          urgent: {type: boolean}
+          items:
+            type: array
+            minItems: 1
+            items:
+              type: object
+              required: [name, quantity]
+              properties:
+                name: {type: string}
+                quantity: {type: integer, minimum: 1}
+
+tests:
+  - description: expedited single item
+    vars:
+      email: |
+        Hi, this is Priya Raman. For order #48213 I'd like 2 USB-C cables.
+        Could you please expedite shipping? I need them by Friday.
+    assert:
+      - type: contains
+        value: ['"48213"', "Priya Raman"]
+      - type: regex
+        value: '"urgent"\s*:\s*true'
+
+  - description: two items, not urgent
+    vars:
+      email: |
+        Hello! Tomás Ortega here, order 99107. Please send one desk lamp and four LED bulbs.
+        No rush at all.
+    assert:
+      - type: regex
+        value: '"urgent"\s*:\s*false'
+      - type: llm_judge
+        value: >-
+          The JSON lists exactly two items, a desk lamp (quantity 1) and LED bulbs (quantity 4),
+          for customer Tomás Ortega and order 99107.
+        provider: mock   # swap to ollama (or remove to use judge.provider) for a real grade
