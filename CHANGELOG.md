@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- First release, published on PyPI as `promptcheck-cli` (import name and command: `promptcheck`).
 - YAML suite format: named prompts (inline or from files, optional system prompt) with `{{var}}`
   templating, providers, tests, default vars/assertions, judge settings and assertion plugins.
 - Validation errors that name the exact field and YAML line, e.g. `tests[2].assert[0].type (line 14)`.

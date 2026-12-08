@@ -1,8 +1,8 @@
 # promptcheck
 
 [![CI](https://github.com/chetan1804/promptcheck/actions/workflows/ci.yml/badge.svg)](https://github.com/chetan1804/promptcheck/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/promptcheck.svg)](https://pypi.org/project/promptcheck/)
-[![Python](https://img.shields.io/pypi/pyversions/promptcheck.svg)](https://pypi.org/project/promptcheck/)
+[![PyPI](https://img.shields.io/pypi/v/promptcheck-cli.svg)](https://pypi.org/project/promptcheck-cli/)
+[![Python](https://img.shields.io/pypi/pyversions/promptcheck-cli.svg)](https://pypi.org/project/promptcheck-cli/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Typed](https://img.shields.io/badge/typing-mypy%20strict-informational.svg)](https://mypy-lang.org/)
 
@@ -33,6 +33,9 @@ $ promptcheck diff spam.promptcheck.yaml --base v1 --candidate v2
   ([sample](docs/sample-report.html)).
 - **pytest native:** `*.promptcheck.yaml` files are collected as pytest tests.
 
+> Install from PyPI as **`promptcheck-cli`**. You still run the `promptcheck` command and write
+> `import promptcheck` in Python.
+
 ## Contents
 
 - [30-second quickstart](#30-second-quickstart)
@@ -49,7 +52,7 @@ $ promptcheck diff spam.promptcheck.yaml --base v1 --candidate v2
 ## 30-second quickstart
 
 ```bash
-pip install promptcheck          # or: uv tool install promptcheck
+pip install promptcheck-cli      # or: uv tool install promptcheck-cli
 
 promptcheck init                 # writes example.promptcheck.yaml + prompts/
 promptcheck run example.promptcheck.yaml --provider mock     # offline, instant
@@ -326,7 +329,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
-      - run: uv tool install promptcheck
+      - run: uv tool install promptcheck-cli
 
       - name: Validate suites
         run: promptcheck validate prompts/support.promptcheck.yaml
@@ -355,7 +358,7 @@ The non-zero exit codes on failures and regressions are what make this a merge g
 
 | | promptcheck | [promptfoo](https://github.com/promptfoo/promptfoo) | [DeepEval](https://github.com/confident-ai/deepeval) | Manual checking |
 | --- | --- | --- | --- | --- |
-| Language / install | Python, `pip install` | Node.js, `npx` | Python, `pip install` | – |
+| Language / install | Python, `pip install promptcheck-cli` | Node.js, `npx` | Python, `pip install` | – |
 | Test format | YAML (+ Python plugins) | YAML / JS | Python test code | Spreadsheet / chat |
 | Runs free and offline | ✅ Ollama default + `mock` provider | ✅ supports local models | ⚠️ most metrics need an LLM judge (OpenAI by default) | ✅ but slow |
 | Deterministic assertions | ✅ | ✅ (many more) | some | – |

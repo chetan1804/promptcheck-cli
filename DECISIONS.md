@@ -53,9 +53,7 @@ A running log of choices made while building promptcheck, with the reasoning.
 19. **Examples are named `*.promptcheck.yaml`, each ships an `ollama` and a `mock` provider**, and a test
     (`tests/test_examples.py`) runs them with the mock so they cannot rot. The diff example's mock is
     scripted so v2 fixes two cases and regresses one, to show a failing CI gate.
-20. **Open issue: the PyPI name `promptcheck` is already registered by another project** (found
-    2026-12-08; v0.1.0b6, "CI-first prompt testing framework for LLMs"). The code keeps the requested
-    name. Before the first release, pick a free distribution name (e.g. `promptcheck-llm`), change
-    `[project].name` in `pyproject.toml`, the PyPI badge/URLs in the README and the `environment.url`
-    in `release.yml`. The import name `promptcheck` can stay, though it would clash if both packages
-    were installed in one environment.
+20. **The PyPI distribution is `promptcheck-cli`; the import name and command stay `promptcheck`.**
+    `promptcheck` was already registered on PyPI by another project (found 2026-12-08), so the
+    distribution was renamed. Users run `pip install promptcheck-cli`, then the `promptcheck` command or
+    `import promptcheck`. Installing both packages in one environment would clash on the import name.

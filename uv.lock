@@ -929,7 +929,7 @@ wheels = [
 ]
 
 [[package]]
-name = "promptcheck"
+name = "promptcheck-cli"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
