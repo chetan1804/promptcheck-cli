@@ -1,0 +1,29 @@
+# The litellm provider reaches 100+ model APIs through LiteLLM
+# (pip install "promptcheck-cli[litellm]"). Its `model` uses LiteLLM's naming, e.g.
+# ollama/llama3.2, anthropic/..., bedrock/...; `options` pass straight through to
+# litellm.acompletion. API keys come from the usual environment variables.
+#
+#   promptcheck run examples/litellm/litellm.promptcheck.yaml --provider mock
+#   promptcheck list-providers
+description: LiteLLM provider
+prompts:
+  summarize: "Summarise in one short sentence: {{ text }}"
+
+providers:
+  - id: ollama
+    type: litellm
+    model: ollama/llama3.2
+    base_url: http://localhost:11434      # becomes LiteLLM's api_base
+    options:
+      num_retries: 0                      # any litellm.acompletion keyword
+  - id: mock
+    type: mock
+    default_response: "Ollama runs language models on your own machine."
+
+tests:
+  - description: one sentence
+    vars: {text: "Ollama is a tool that downloads open models and serves them locally over an OpenAI-compatible HTTP API."}
+    assert:
+      - {type: max_length, value: 200}
+      - {type: icontains, value: ollama}
+      - {type: not_contains, value: "\n"}

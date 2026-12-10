@@ -1,0 +1,45 @@
+# FinPilot-style tool-calling checks: a multi-message prompt, tools from a file, and
+# tool_called / tool_args / no_tool_call assertions. Runs offline from its cassette.
+description: FinPilot agent tools
+template_dirs: [prompts]
+
+prompts:
+  agent:
+    messages:
+      - role: system
+        file: prompts/agent_system.j2
+      - role: user
+        content: "{{ question }}"
+    tools_file: tools.yaml
+    tool_choice: auto
+
+providers:
+  - id: ollama
+    base_url: http://localhost:11434/v1
+    model: llama3.2
+
+tests:
+  - description: grocery spend searches transactions
+    tags: [tools]
+    vars: {question: "How much did I spend on groceries in March 2026?"}
+    assert:
+      - {type: tool_called, value: search_transactions}
+      - {type: tool_args, tool: search_transactions, path: $.category, equals: groceries}
+      - {type: tool_args, tool: search_transactions, path: $.month, regex: "^2026-03$"}
+
+  - description: set a budget, then show the summary
+    tags: [tools]
+    vars: {question: "Set my dining budget to 300 and then show me this month's budget summary."}
+    assert:
+      - {type: tool_called, value: [set_budget, get_budget_summary], mode: ordered}
+      - {type: tool_args, tool: set_budget, path: $.amount, approx: {value: 300, tolerance: 0.01}}
+
+  - description: small talk needs no tools
+    tags: [chat]
+    vars: {question: "Thanks, that's all for today!"}
+    assert:
+      - {type: no_tool_call}
+      - {type: max_length, value: 200}
+
+replay:
+  mode: replay                      # cassette: cassettes/agent.yaml

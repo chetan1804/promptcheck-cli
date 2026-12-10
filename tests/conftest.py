@@ -30,6 +30,9 @@ def _block_network(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", _async_block)
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _sync_block)
+    # Replay settings from the developer's shell must not change what the tests do.
+    for name in ("LLM_REPLAY_MODE", "LLM_REPLAY_DIR"):
+        monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture

@@ -44,7 +44,7 @@ A running log of choices made while building promptcheck, with the reasoning.
     also accepts `score: N` text as a fallback. Judge calls share the run's cache, retries and
     concurrency limit. A judge failure fails only that assertion, with the reason shown.
 16. **Every `provider:` key on an assertion is checked against the declared providers at load time.**
-17. **The pytest plugin runs one case per pytest item** (`<test>[<prompt>-<provider>]`), so `-k`,
+17. **The pytest plugin has one pytest item per case** (`<test>[<prompt>-<provider>]`; since 0.2 the file runs once, see 28), so `-k`,
     `-x`, `--lf` and junit XML work as usual; the model output is recorded as a junit `output`
     property. Invalid suites surface as collection errors that show the field-level message.
 18. **Coverage is measured with `coverage run -m pytest`, not pytest-cov**, because the `pytest11`
@@ -57,3 +57,37 @@ A running log of choices made while building promptcheck, with the reasoning.
     `promptcheck` was already registered on PyPI by another project (found 2026-12-08), so the
     distribution was renamed. Users run `pip install promptcheck-cli`, then the `promptcheck` command or
     `import promptcheck`. Installing both packages in one environment would clash on the import name.
+
+## v0.2.0
+
+21. **`schema_version` stays 1; v0.2 only adds keys.** New per-case fields are dropped from the JSON
+    while they hold their default value, so a v0.1 suite produces the same report keys as before.
+    Aggregates live in a new top-level `metrics` block; `summary` is unchanged.
+22. **Only strings that contain `{{` or `{%` are rendered as assertion options.** A string that is a
+    single expression (`"{{ expected }}"`) keeps its native type. If the assertion type rejects
+    that (e.g. `contains` with a number), the options are rendered again as text.
+23. **JSONPath is a small built-in subset** (`$`, `.key`, `['key']`, `[n]`, `[*]`, `.*`), not a
+    dependency. With `[*]` every match must satisfy the matcher, and no match is a failure.
+    `tool_called` `exact` compares sets of names, `ordered` checks a subsequence, and `tool_args`
+    passes if any call to the tool matches.
+24. **Repeats bypass the response cache** (a cached answer repeated N times measures nothing). A
+    repeated case shows its first failing attempt and is an error only if every attempt errored.
+25. **Thresholds are checked per prompt × provider group** (per suite × prompt × provider in a
+    multi-suite run), so one strong model cannot hide a weak one. When thresholds are present they
+    replace "any failure fails"; in a merged run, suites without thresholds are held to
+    `pass_rate: 1.0`. `--max-drop` is a fraction; for 1–5 judge scores it is `max_drop × 5` points.
+26. **Dataset rows: keys that are not case fields become `vars`;** CSV reserves only `description`,
+    `expected` and `tags` (`;`-separated). Rows without a description are named `<file> row <n>`.
+27. **Replay is on when the suite has `replay:`, `--replay-mode` is given or `LLM_REPLAY_MODE` is
+    set** (`off` disables it), resolved as CLI > env > suite. The default cassette is
+    `<suite dir>/cassettes/<suite stem without .promptcheck>.yaml`. The response cache is off while
+    replaying, because a cache hit would hide a missing recording. A cassette miss cancels the
+    remaining requests and is a configuration error (exit 2), never a test failure.
+28. **The pytest plugin now runs each suite file once** (the selected items only), inside one replay
+    block, instead of once per item. A suite with thresholds gets a `[thresholds]` item, and its
+    failing cases become `xfail`, so the gate, not single cases, decides the outcome.
+29. **Multiple suites merge into one `RunResult`** with a `suite` field on each case, so reports,
+    metrics and baselines work the same for one suite or many.
+30. **The finpilot example's cassettes come from a scripted stand-in server**
+    (`record_cassettes.py`), not a real model, and the example README says so. This keeps the
+    acceptance run deterministic and free.

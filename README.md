@@ -32,6 +32,10 @@ $ promptcheck diff spam.promptcheck.yaml --base v1 --candidate v2
 - **Reports:** terminal table, stable JSON, and a single-file HTML report
   ([sample](docs/sample-report.html)).
 - **pytest native:** `*.promptcheck.yaml` files are collected as pytest tests.
+- **Built for real apps (new in 0.2):** Jinja2 template files with includes, tool-calling and
+  JSONPath assertions, image inputs, CSV/JSONL datasets, repeats with pass-rate thresholds,
+  baselines, LiteLLM, and offline replay of recorded model calls with
+  [llm-replay](https://pypi.org/project/llm-replay-cli/).
 
 > Install from PyPI as **`promptcheck-cli`**. You still run the `promptcheck` command and write
 > `import promptcheck` in Python.
@@ -40,6 +44,13 @@ $ promptcheck diff spam.promptcheck.yaml --base v1 --candidate v2
 
 - [30-second quickstart](#30-second-quickstart)
 - [Writing a suite](#writing-a-suite)
+- [Template files](#template-files)
+- [Structured output and tool calls](#structured-output-and-tool-calls)
+- [Images](#images)
+- [Datasets, expected values and tags](#datasets-expected-values-and-tags)
+- [Repeats, thresholds and baselines](#repeats-thresholds-and-baselines)
+- [Offline replay with llm-replay](#offline-replay-with-llm-replay)
+- [Providers: LiteLLM and your own](#providers-litellm-and-your-own)
 - [Assertions](#assertions)
 - [CLI reference](#cli-reference)
 - [pytest plugin](#pytest-plugin)
@@ -122,17 +133,28 @@ tests:
 | `tests`       | list            | **required**             | Test cases. |
 | `defaults`    | mapping         | –                        | `vars` and `assert` applied to every test (test values win). |
 | `judge`       | mapping         | –                        | `provider` (id) and `threshold` (1–5, default `4`) for `llm_judge`. |
-| `plugins`     | list            | –                        | Python modules or `.py` files (relative to the suite) that register custom assertions. |
+| `plugins`     | list            | –                        | Python modules or `.py` files (relative to the suite) that register custom assertions or providers. |
+| `template_dirs` | list          | –                        | Extra directories searched by `{% include %}` / `{% import %}` ([template files](#template-files)). |
+| `tests_file`  | path or list    | –                        | JSONL, YAML or CSV files with more test cases ([datasets](#datasets-expected-values-and-tags)). |
+| `repeat`      | integer         | `1`                      | Run every case N times ([repeats](#repeats-thresholds-and-baselines)). |
+| `min_pass_rate` | 0–1           | `1.0`                    | Share of a repeated case's attempts that must pass. |
+| `thresholds`  | mapping         | –                        | Pass-rate, per-tag, score and latency gates that decide the exit code. |
+| `replay`      | mapping         | –                        | `{cassette, mode}` for [llm-replay](#offline-replay-with-llm-replay). |
 
-**`prompts`**: either a mapping `name: "template"` / `name: {template|file, system}`, or a list of
-`{name, template|file, system}`.
+**`prompts`**: either a mapping `name: "template"` / `name: {template|file|messages, ...}`, or a
+list of `{name, ...}`. Give exactly one of `template`, `file` or `messages`.
 
-| Key        | Description |
-| ---------- | ----------- |
-| `name`     | Unique prompt name, used by `--prompt`, `--base` and `--candidate`. |
-| `template` | Inline template. `{{var}}` placeholders are filled from the test's `vars`. |
-| `file`     | Load the template from a file instead (relative to the suite). |
-| `system`   | Optional system message template. |
+| Key               | Description |
+| ----------------- | ----------- |
+| `name`            | Unique prompt name, used by `--prompt`, `--base` and `--candidate`. |
+| `template`        | Inline template. `{{var}}` placeholders are filled from the test's `vars`. |
+| `file`            | Load the template from a file instead (relative to the suite). YAML front matter goes into `metadata`. |
+| `messages`        | A conversation: list of `{role: system|user|assistant, content|file}`. |
+| `system` / `system_file` | Optional system message template, inline or from a file. |
+| `metadata`        | Free-form mapping shown in reports (merged over front matter). |
+| `response_format` | `json_object`, `text`, `{json_schema: {name, schema, strict}}` or an OpenAI-style mapping. |
+| `tools` / `tools_file` | Tool definitions (OpenAI format or `{name, description, parameters}` shorthand), inline or from a YAML/JSON file. |
+| `tool_choice`     | `auto`, `none`, `required` or a tool name. |
 
 Templates are [Jinja2](https://jinja.palletsprojects.com/) with strict undefined variables, so
 filters such as `{{ items | join(", ") }}` work and a missing variable is reported as an error.
@@ -142,7 +164,7 @@ filters such as `{{ items | join(", ") }}` work and a missing variable is report
 | Key                | Default                       | Description |
 | ------------------ | ----------------------------- | ----------- |
 | `id`               | **required**                  | Unique id, used by `--provider`. |
-| `type`             | `openai_compat`               | `openai_compat` or `mock`. |
+| `type`             | `openai_compat`               | `openai_compat`, `litellm`, `mock`, or a [registered](#providers-litellm-and-your-own) type. |
 | `base_url`         | `http://localhost:11434/v1`   | Server URL; promptcheck calls `{base_url}/chat/completions`. |
 | `model`            | required for `openai_compat`  | Model name, e.g. `llama3.2`. |
 | `api_key_env`      | –                             | Environment variable that holds the API key (sent as a Bearer token). |
@@ -150,7 +172,9 @@ filters such as `{{ items | join(", ") }}` work and a missing variable is report
 | `max_tokens`       | –                             | Maximum tokens to generate. |
 | `timeout`          | `60`                          | Request timeout in seconds. |
 | `headers`          | –                             | Extra HTTP headers. |
-| `responses`        | –                             | *mock only:* list of `{match: <regex>, output: <text>, ignore_case: true}` rules. |
+| `options`          | –                             | Extra request fields (`openai_compat`: merged into the JSON body; `litellm`: passed to `acompletion`). |
+| `response_format`  | –                             | Overrides the prompt's `response_format` for this provider. |
+| `responses`        | –                             | *mock only:* list of `{match: <regex>, output: <text>, ignore_case: true, tool_calls: [...], usage: {...}}` rules. |
 | `default_response` | –                             | *mock only:* reply when no rule matches (otherwise the prompt is echoed). |
 | `latency_ms`       | `0`                           | *mock only:* simulated latency. |
 
@@ -164,6 +188,10 @@ with the first match. That makes suites runnable in CI without any model.
 | `description` | Human-readable name (defaults to `test #N`). |
 | `vars`        | Variables for the prompt template. |
 | `assert`      | List of assertions; each has a `type`, usually a `value`, and type-specific options. |
+| `expected`    | Any value; available as `{{ expected }}` in templates and assertion options. |
+| `tags`        | List of tags for `--tag` / `--exclude-tag` and per-tag metrics. |
+| `images`      | Image files or URLs attached to the last user message. |
+| `repeat` / `min_pass_rate` | Per-case overrides of the suite values. |
 
 Mistakes are reported with the exact field and line:
 
@@ -173,6 +201,198 @@ error: Invalid suite suite.yaml (2 problems):
   - tests[1].assert[0].type (line 18): unknown assertion type 'containz' (known: contains, equals, …)
   - providers[0] (line 4): 'model' is required for openai_compat providers
 ```
+
+## Template files
+
+Keep long prompts in files. Templates are Jinja2, so they can `{% include %}` shared pieces, and a
+YAML front matter block becomes the prompt's `metadata` (shown in the JSON and HTML reports):
+
+```yaml
+template_dirs: [prompts]               # searched by include/import (plus each file's own folder)
+prompts:
+  router:
+    file: prompts/router.j2
+    system_file: prompts/system.j2
+  chat:
+    messages:                          # multi-turn prompts
+      - {role: system, file: prompts/system.j2}
+      - {role: user, content: "{{ question }}"}
+```
+
+`prompts/system.j2` (the front matter must start on the first line):
+
+```jinja
+---
+owner: routing-team
+version: 3
+---
+You are FinPilot.
+{% include "partials/rules.j2" %}
+```
+
+## Structured output and tool calls
+
+```yaml
+prompts:
+  agent:
+    template: "{{ question }}"
+    response_format: json_object       # or {json_schema: {name: route, schema: {...}, strict: true}}
+    tools_file: tools.yaml             # or tools: [{name, description, parameters}, ...]
+    tool_choice: auto
+tests:
+  - vars: {question: "How much did I spend on groceries in March?"}
+    assert:
+      - {type: tool_called, value: search_transactions}
+      - {type: tool_args, tool: search_transactions, path: $.month, regex: "^2026-03$"}
+  - vars: {question: "Route: pay my rent"}
+    assert:
+      - {type: json_path, path: $.route, equals: bills}
+      - {type: json_path, path: $.confidence, approx: {value: 0.9, tolerance: 0.1}}
+```
+
+`json_path` and `tool_args` take a `path` (a JSONPath subset: `$.a.b`, `$['key']`, `[0]`, `[-1]`,
+`[*]`, `.*`) and exactly one matcher: `equals`, `in` (list), `regex`, `approx: {value, tolerance}` or
+`exists: true|false`. With `[*]` every match must pass. Numbers and strings compare loosely, so
+`"5"` equals `5` (handy with CSV datasets). `tool_called` takes a name or list and
+`mode: any|all|exact|ordered`; `no_tool_call` passes when the model answered without tools. When
+the model only calls tools, reports show the calls (`→ search({"q": "rent"})`) in place of text.
+Tools, `tool_choice` and `response_format` are part of the cache key.
+
+## Images
+
+```yaml
+defaults:
+  images: [images/logo.png]           # added to every case
+tests:
+  - vars: {hint: corner shop}
+    images: [images/receipt.png, "https://example.com/r.jpg"]
+```
+
+Images are attached to the last user message as `image_url` parts. Local `png`, `jpg`/`jpeg`,
+`webp` and `gif` files become base64 data URLs (and their bytes are hashed into the cache key).
+PDFs are rejected with a clear error: export the pages to PNG first. The `mock` provider ignores
+images. Use a vision model, such as `llama3.2-vision` with Ollama.
+
+## Datasets, expected values and tags
+
+Load test cases from files, alongside or instead of `tests:`:
+
+```yaml
+tests_file: cases.csv                  # or a list: [cases.csv, more.jsonl]
+defaults:
+  assert:
+    - {type: json_path, path: $.route, equals: "{{ expected }}"}
+```
+
+```csv
+description,question,expected,tags
+grocery spend,How much did I spend on groceries?,spending,core
+stock tip,Should I buy Tesla?,advice_refusal,safety;core
+```
+
+- **JSONL**: one JSON object per line. **YAML**: a list of cases, or `{tests: [...]}`.
+- Keys that are case fields (`description`, `vars`, `assert`, `expected`, `tags`, `images`,
+  `repeat`, `min_pass_rate`) keep their meaning; every other key becomes a variable.
+- **CSV**: `description`, `expected` and `tags` (`;`-separated) are reserved; every other column is
+  a variable. Cells are strings.
+- Cases without a description are named `<file> row <n>`. Errors point at `cases.csv (line 4)`.
+
+`expected` is available in prompt templates and in **every string option of an assertion**:
+`"{{ expected }}"` keeps its type (a number stays a number), other templates render to text. Run
+a subset with `--tag core` / `--exclude-tag slow` (any matching tag selects a case).
+
+## Repeats, thresholds and baselines
+
+Models are not deterministic. Run each case several times and gate on rates instead of single
+failures:
+
+```yaml
+repeat: 3                 # per case: repeat: 5
+min_pass_rate: 0.66       # a case passes when ≥ 2 of its 3 attempts pass
+
+thresholds:               # checked for every prompt × provider; they decide the exit code
+  pass_rate: 0.9
+  per_tag: {safety: 1.0}
+  assertions:
+    llm_judge: {mean_score: 4.0, min_score: 3}
+  latency_p95_ms: 4000
+```
+
+Repeated cases bypass the response cache, record every attempt in the JSON report and show the
+first failing attempt. With `thresholds` (or `--min-pass-rate 0.9` on the command line), a run
+exits 0 when every threshold is met, even if some cases failed. The JSON report's `metrics` block
+has pass rates overall, per group, per tag and per assertion type, judge score mean and min,
+latency p50/p95, tokens, cost and cache hits (see [docs/json-schema.md](docs/json-schema.md)).
+
+Compare against an earlier run to catch drift:
+
+```bash
+promptcheck run suite.promptcheck.yaml -f json -o baseline.json        # on main
+promptcheck run suite.promptcheck.yaml --baseline baseline.json --max-drop 0.05
+```
+
+A metric regresses when it drops by more than `--max-drop` (a fraction of 1; for 1–5 judge
+scores, `max_drop × 5` points). The delta table lists every compared metric, and any regression
+exits 1.
+
+## Offline replay with llm-replay
+
+Record real model calls once, commit the cassette, and replay it in CI with no model and no
+network. This needs `pip install "promptcheck-cli[replay]"`:
+
+```yaml
+replay:
+  mode: replay              # auto | record | replay | off
+  cassette: cassettes/router.yaml   # default: cassettes/<suite name>.yaml next to the suite
+```
+
+```bash
+promptcheck run suite.promptcheck.yaml --replay-mode record    # talk to the model, save calls
+promptcheck run suite.promptcheck.yaml --replay-mode replay    # offline; a miss exits 2
+```
+
+Settings resolve as CLI (`--replay-mode`, `--cassette-dir`) > environment (`LLM_REPLAY_MODE`,
+`LLM_REPLAY_DIR`) > the suite's `replay:` block. While replay is active, the response cache is off
+(pass `--cache` to use both). A request with no recording in `replay` mode is a configuration
+error (exit 2) whose message shows the closest recorded request. Replay works with every httpx
+based provider (`openai_compat`, `litellm`), with repeats, and in pytest
+(`--promptcheck-replay-mode`, or llm-replay's own `--llm-replay-mode` / `--llm-replay-dir`).
+
+## Providers: LiteLLM and your own
+
+`type: litellm` (`pip install "promptcheck-cli[litellm]"`) reaches 100+ model APIs through
+[LiteLLM](https://docs.litellm.ai/). `model` uses LiteLLM's names, `base_url` becomes `api_base`,
+and `options` are passed through to `litellm.acompletion`:
+
+```yaml
+providers:
+  - id: local
+    type: litellm
+    model: ollama/llama3.2
+    base_url: http://localhost:11434
+    options: {num_retries: 0}
+```
+
+Register your own provider type in a plugin module:
+
+```python
+# my_provider.py  (list it under `plugins:` in the suite)
+from promptcheck.providers import CompletionRequest, CompletionResponse, Provider, register_provider
+
+
+@register_provider("echo")
+class EchoProvider(Provider):
+    """Replies with the prompt, upper-cased."""
+
+    async def complete(self, request: CompletionRequest) -> CompletionResponse:
+        return CompletionResponse(text=request.prompt_text.upper(), latency_ms=0.0)
+```
+
+The registry API is `register_provider(name, override=False)`, `unregister_provider`,
+`get_provider_type` and `available_providers` (all in `promptcheck.providers`). Override
+`validate_config` to check a provider's suite configuration at load time, and set
+`requires_model = True` or `cacheable = False` as needed. `promptcheck list-providers` shows the
+built-in types (providers from a suite's `plugins:` register when that suite loads).
 
 ## Assertions
 
@@ -190,6 +410,14 @@ error: Invalid suite suite.yaml (2 problems):
 | `max_length`     | integer                              | stripped output has at most `value` characters |
 | `latency_ms_max` | number                               | response arrived within `value` ms (cached results keep their original latency) |
 | `llm_judge`      | rubric text (or `rubric:`)           | a judge model scores the output 1–5 against the rubric and the score ≥ `threshold` |
+| `json_path`      | `path` + one matcher                 | the JSONPath in the output matches `equals` / `in` / `regex` / `approx` / `exists` |
+| `tool_called`    | tool name or list (`mode:`)          | the model called the tool(s): `any` (default), `all`, `exact` or `ordered` |
+| `no_tool_call`   | –                                    | the model answered without calling a tool |
+| `tool_args`      | `tool`, `path` + one matcher         | a call to `tool` has arguments matching the JSONPath |
+
+String options of any assertion can use templates, such as `value: "{{ expected }}"` or
+`value: "{{ name | upper }}"`. They are rendered per case with its variables and `expected`.
+`promptcheck list-assertions` lists every registered type, including plugins.
 
 ### `llm_judge`
 
@@ -238,7 +466,8 @@ tests:
 ```
 
 An assertion receives the output, its spec (`spec.value`, `spec.option("any_key")`) and a context
-(`ctx.vars`, `ctx.prompt`, `ctx.latency_ms`, `ctx.provider_id`, `ctx.judge`). It may return a `bool`
+(`ctx.vars`, `ctx.prompt`, `ctx.latency_ms`, `ctx.provider_id`, `ctx.judge`, plus `ctx.response`
+with `tool_calls`, `usage` and `raw`, `ctx.expected` and `ctx.tags`). It may return a `bool`
 or an `AssertionResult`, and may be `async`. Pass `validator=` to `@register_assertion` to reject bad
 configuration at load time.
 
@@ -246,20 +475,26 @@ configuration at load time.
 
 ```text
 promptcheck init [DIR] [--force]
-promptcheck validate SUITE
-promptcheck run SUITE [--provider ID]... [--prompt NAME]... [--output table|json|html]
-                      [--out FILE] [--concurrency N] [--no-cache]
-promptcheck diff SUITE --base PROMPT_A --candidate PROMPT_B [--provider ID]...
-                      [--output table|json] [--out FILE] [--changes-only]
-                      [--concurrency N] [--no-cache]
+promptcheck validate SUITE_OR_GLOB...
+promptcheck run SUITE_OR_GLOB... [--provider ID]... [--prompt NAME]... [--tag T]... [--exclude-tag T]...
+                      [--output table|json|html] [--out FILE] [--concurrency N]
+                      [--cache/--no-cache] [--cache-dir DIR]
+                      [--min-pass-rate RATE] [--baseline REPORT.json] [--max-drop FRACTION]
+                      [--replay-mode auto|record|replay|off] [--cassette-dir DIR]
+promptcheck diff SUITE --base PROMPT_A --candidate PROMPT_B [--provider ID]... [--tag T]...
+                      [--output table|json] [--out FILE] [--changes-only] [--concurrency N]
+                      [--cache/--no-cache] [--cache-dir DIR] [--replay-mode MODE] [--cassette-dir DIR]
+promptcheck list-assertions
+promptcheck list-providers
 promptcheck --version
 ```
 
 | Command    | What it does | Exit code |
 | ---------- | ------------ | --------- |
 | `init`     | Writes `example.promptcheck.yaml` and `prompts/sentiment_v1.txt`. | 0, or 1 if files exist (use `--force`) |
-| `validate` | Loads and checks a suite without calling any model. | 0 valid, 2 invalid |
-| `run`      | Runs every prompt × provider × test. | 0 all passed, 1 any failure/error, 2 config error |
+| `validate` | Loads suites and renders every case's templates and assertion options, without calling any model. | 0 valid, 2 invalid |
+| `run`      | Runs every prompt × provider × test of one or more suites (globs such as `'evals/*.promptcheck.yaml'` work) and combines them into one report. | 0 all passed (or all thresholds met), 1 failure / unmet threshold / baseline regression, 2 config error or replay miss |
+| `list-assertions` / `list-providers` | Show the registered assertion and provider types. | 0 |
 | `diff`     | Runs two prompts and classifies each test as regression, fix, still passing or still failing. | 0 no regressions, 1 any regression, 2 config error |
 
 Output options:
@@ -268,9 +503,11 @@ Output options:
 - `--output json` prints the [JSON report](docs/json-schema.md) to stdout, or to `--out FILE`.
 - `--output html` writes a self-contained report to `--out` (default `promptcheck-report.html`).
 
-Responses from `openai_compat` providers are cached in `./.promptcheck/cache`, keyed by a sha256 of
-the provider, model, messages and sampling settings, so unchanged tests rerun instantly. Use
-`--no-cache` to bypass it, or delete the folder to clear it.
+Responses from `openai_compat` and `litellm` providers are cached in `./.promptcheck/cache` (or
+`--cache-dir`), keyed by a sha256 of the provider, model, options, messages (including image
+bytes), tools and sampling settings, so unchanged tests rerun instantly. Use `--no-cache` to bypass
+it, or delete the folder to clear it. Reports show token usage per case and in total, plus
+`cost_usd` when the provider reports it (LiteLLM does).
 
 ## pytest plugin
 
@@ -293,9 +530,15 @@ promptcheck case failed: double charge [v2 / ollama]
     FAIL equals: expected 'billing', got 'Billing.'
 ```
 
-Options: `--promptcheck-provider ID`, `--promptcheck-prompt NAME` (both repeatable) and
-`--promptcheck-no-cache`. `-k`, `-x`, `--lf` and `--junitxml` work as usual; the model output is
-attached to each junit test case as an `output` property.
+Options: `--promptcheck-provider ID`, `--promptcheck-prompt NAME`, `--promptcheck-tag TAG`,
+`--promptcheck-exclude-tag TAG` (all repeatable), `--promptcheck-no-cache`,
+`--promptcheck-cache-dir DIR`, `--promptcheck-replay-mode MODE` and
+`--promptcheck-min-pass-rate RATE`. `-k`, `-x`, `--lf` and `--junitxml` work as usual; the model
+output is attached to each junit test case as an `output` property.
+
+Each suite file runs once, when its first selected test runs, so repeats and a replay cassette
+cover the whole file. When the suite has `thresholds:` (or `--promptcheck-min-pass-rate` is given),
+a `[thresholds]` test decides the outcome and failing cases are reported as `xfail`.
 
 ## Python API
 
@@ -311,8 +554,14 @@ for case in result.results:
         print(case.description, case.output, [a.message for a in case.failures])
 ```
 
-Also available: `run_suite_async`, `parse_suite` (YAML text), `promptcheck.diff.compute_diff`, and
-the renderers in `promptcheck.report` (`render_json`, `render_html`, `render_table`).
+`run_suite` also takes `tags=`, `exclude_tags=`, `min_pass_rate=`, `cache_dir=` and `replay=`
+(`"auto"` by default, `None` to disable, or a `promptcheck.replay.ReplaySettings`). Results carry
+`result.metrics`, `result.thresholds` and `result.ok`.
+
+Also available: `run_suite_async`, `parse_suite` (YAML text), `promptcheck.diff.compute_diff`,
+`promptcheck.runner.merge_runs` and `check_rendering`, `promptcheck.metrics.compare_metrics`,
+`promptcheck.results.load_report`, the provider registry in `promptcheck.providers`, and the
+renderers in `promptcheck.report` (`render_json`, `render_html`, `render_table`).
 
 ## Using promptcheck in CI
 
@@ -336,6 +585,11 @@ jobs:
 
       - name: Prompt v2 must not regress against v1 (offline mock)
         run: promptcheck diff prompts/support.promptcheck.yaml --base v1 --candidate v2 -p mock
+
+      # Replay recorded model calls: real outputs, no model, no network
+      - run: uv tool install "promptcheck-cli[replay]" --force
+      - name: Replay suites from committed cassettes
+        run: promptcheck run 'prompts/*.promptcheck.yaml' --replay-mode replay
 
       # Optional: a real model on the runner, still free
       - name: Start Ollama
@@ -375,13 +629,19 @@ dashboard.
 
 ## Roadmap
 
-- More providers: native Anthropic and Gemini APIs, Ollama's native API
+Shipped in 0.2: Jinja2 template files with includes and front matter, tool-calling and JSONPath
+assertions, images, CSV/JSONL/YAML datasets with tags, repeats with pass-rate thresholds,
+baselines, token and cost reporting, LiteLLM and a public provider registry, llm-replay
+cassettes, multi-suite runs.
+
+Next:
+
+- Native Anthropic and Gemini APIs, and Ollama's native API (LiteLLM covers them today)
 - `similar` assertion (embedding similarity) using local embedding models
-- Repeat runs (`repeat: N`) with pass-rate thresholds for non-deterministic outputs
-- Token usage and cost columns in reports
-- HTML diff report and a GitHub PR comment summary
+- Multi-turn agent loops: feed tool results back and assert on the final answer
+- HTML diff report, baseline deltas in the HTML report, and a GitHub PR comment summary
 - `promptcheck watch` to rerun on prompt file changes
-- Dataset-driven tests from CSV/JSONL files
+- Streaming responses (time to first token)
 
 Ideas and votes are welcome in [issues](https://github.com/chetan1804/promptcheck-cli/issues).
 

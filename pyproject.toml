@@ -8,7 +8,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Chetan Prakash Shinde" }]
 maintainers = [{ name = "Chetan Prakash Shinde" }]
-keywords = ["llm", "prompt", "testing", "evaluation", "regression", "ollama", "openai", "pytest"]
+keywords = ["llm", "prompt", "testing", "evaluation", "regression", "ollama", "openai", "pytest", "litellm", "tool-calling"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
@@ -48,6 +48,14 @@ promptcheck = "promptcheck.cli:app"
 [project.entry-points.pytest11]
 promptcheck = "promptcheck.pytest_plugin"
 
+[project.optional-dependencies]
+litellm = [
+    "litellm>=1.40",
+]
+replay = [
+    "llm-replay-cli>=0.1.0",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
@@ -58,6 +66,7 @@ dev = [
     "mypy>=1.10",
     "types-PyYAML",
     "types-jsonschema",
+    "llm-replay-cli>=0.1.0",
 ]
 
 [build-system]

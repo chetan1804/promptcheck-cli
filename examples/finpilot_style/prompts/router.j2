@@ -1,0 +1,8 @@
+---
+version: 3
+description: Routes one user question to a FinPilot skill.
+---
+Classify the user's question into exactly one route: {{ routes | join(", ") }}.
+Reply with JSON only: {"route": "<route>", "confidence": <number between 0 and 1>}.
+
+Question: {{ question }}

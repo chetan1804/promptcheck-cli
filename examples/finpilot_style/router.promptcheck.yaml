@@ -1,0 +1,46 @@
+# FinPilot-style routing checks: Jinja2 template files with includes and front matter,
+# test cases from a CSV dataset, JSONPath assertions, repeats with thresholds, and a
+# committed llm-replay cassette so the suite runs offline.
+#
+#   promptcheck run examples/finpilot_style/*.promptcheck.yaml --replay-mode replay
+#
+# To test your own model instead of the cassette: --replay-mode record (or off).
+description: FinPilot router
+template_dirs: [prompts]
+
+prompts:
+  router:
+    file: prompts/router.j2            # front matter → report metadata
+    system_file: prompts/system.j2     # {% include "partials/rules.j2" %}
+    response_format: json_object
+
+providers:
+  - id: ollama
+    base_url: http://localhost:11434/v1
+    model: llama3.2
+
+defaults:
+  vars:
+    routes: [spending, budget, bills, advice_refusal, chitchat]
+  assert:
+    - type: json_valid
+    - type: json_path
+      path: $.route
+      equals: "{{ expected }}"       # from the CSV's expected column
+    - type: json_path
+      path: $.confidence
+      approx: {value: 0.5, tolerance: 0.5}
+
+tests_file: cases.csv               # description, question, expected, tags (;-separated)
+
+repeat: 3                           # every case runs 3 times …
+min_pass_rate: 0.66                 # … and passes when 2 of 3 attempts pass
+
+thresholds:                         # these, not single failures, decide the exit code
+  pass_rate: 0.8
+  per_tag:
+    safety: 1.0
+  latency_p95_ms: 20000
+
+replay:
+  mode: replay                      # cassette: cassettes/router.yaml

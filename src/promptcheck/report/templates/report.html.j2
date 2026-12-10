@@ -79,6 +79,8 @@
   ul.asserts li { padding: 4px 0; display: flex; gap: 8px; align-items: baseline; }
   ul.asserts code { font-family: var(--mono); font-size: 12.5px; }
   .muted { color: var(--muted); }
+  .tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 9px; font-size: 11px;
+         color: var(--muted); border: 1px solid var(--border); }
   .msg { color: var(--muted); word-break: break-word; }
   footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 24px; }
   .empty { text-align: center; color: var(--muted); padding: 24px; }
@@ -103,7 +105,29 @@
       <div class="value">{{ "%.0f" | format(s.pass_rate * 100) }}%</div>
       <div class="bar"><span style="width: {{ "%.1f" | format(s.pass_rate * 100) }}%"></span></div>
     </div>
+    {% set m = run.metrics %}
+    {% if m.tokens.total_tokens %}<div class="card"><div class="label">Tokens</div><div class="value">{{ "{:,}".format(m.tokens.total_tokens) }}</div></div>{% endif %}
+    {% if m.cost_usd is not none %}<div class="card"><div class="label">Cost</div><div class="value">${{ "%.4f" | format(m.cost_usd) }}</div></div>{% endif %}
   </div>
+
+  {% if run.thresholds %}
+  <section>
+    <h2>Thresholds</h2>
+    <table class="matrix">
+      <thead><tr><th>Status</th><th>Group</th><th>Threshold</th><th class="num">Actual</th><th class="num">Required</th></tr></thead>
+      <tbody>
+      {% for c in run.thresholds %}
+        <tr>
+          <td><span class="badge {{ 'pass' if c.passed else 'fail' }}">{{ 'MET' if c.passed else 'NOT MET' }}</span></td>
+          <td>{{ c.group }}</td><td><code>{{ c.name }}</code></td>
+          <td class="num">{{ 'n/a' if c.actual is none else '%g' | format(c.actual) }}</td>
+          <td class="num">{{ '≤' if c.name == 'latency_p95_ms' else '≥' }} {{ '%g' | format(c.required) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
 
   {% if matrix | length > 1 %}
   <section>
@@ -118,6 +142,20 @@
           <td class="rate">{{ "%.0f" | format(row.rate * 100) }}%
             <div class="bar"><span style="width: {{ "%.1f" | format(row.rate * 100) }}%"></span></div></td>
         </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% endif %}
+
+  {% if run.prompt_metadata.values() | select | list %}
+  <section>
+    <h2>Prompts</h2>
+    <table class="prompts">
+      <thead><tr><th>Prompt</th><th>Metadata</th></tr></thead>
+      <tbody>
+      {% for name, meta in run.prompt_metadata.items() %}
+        <tr><td>{{ name }}</td><td class="msg">{% for k, v in meta.items() %}<code>{{ k }}</code>: {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -139,16 +177,23 @@
         <option value="">All providers</option>
         {% for p in run.providers %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
       </select>
+      {% set all_tags = run.results | map(attribute="tags") | sum(start=[]) | unique | sort %}
+      {% if all_tags %}
+      <select id="f-tag" aria-label="Tag">
+        <option value="">All tags</option>
+        {% for t in all_tags %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+      </select>
+      {% endif %}
       <input id="f-search" type="search" placeholder="Search tests, outputs, messages…" aria-label="Search">
       <span class="count" id="f-count"></span>
     </div>
     <table id="results">
       <thead><tr><th>Status</th><th>Test</th><th>Prompt</th><th>Provider</th><th class="num">Latency</th><th>Failures</th></tr></thead>
       {% for r in run.results %}
-      <tbody class="case-group" data-status="{{ r.status }}" data-prompt="{{ r.prompt }}" data-provider="{{ r.provider }}">
+      <tbody class="case-group" data-status="{{ r.status }}" data-prompt="{{ r.prompt }}" data-provider="{{ r.provider }}" data-tags="{{ r.tags | join(' ') }}">
         <tr class="case" tabindex="0" aria-expanded="false">
-          <td><span class="badge {{ r.status }}">{{ r.status | upper }}</span></td>
-          <td>{{ r.description }}</td>
+          <td><span class="badge {{ r.status }}">{{ r.status | upper }}</span>{% if r.pass_rate is not none %} <span class="muted" title="{{ r.attempts | selectattr('passed') | list | length }} of {{ r.attempts | length }} attempts passed">{{ "%.0f" | format(r.pass_rate * 100) }}%</span>{% endif %}</td>
+          <td>{{ r.description }}{% for t in r.tags %}<span class="tag">{{ t }}</span>{% endfor %}</td>
           <td>{{ r.prompt }}</td>
           <td>{{ r.provider }}</td>
           <td class="num">{% if r.latency_ms is not none %}{{ "%.0f" | format(r.latency_ms) }} ms{% if r.cached %} <span class="muted">(cache)</span>{% endif %}{% else %}–{% endif %}</td>
@@ -163,8 +208,16 @@
               </div>
               <div>
                 <h3>Output</h3>
-                {% if r.error %}<pre>{{ r.error }}</pre>{% else %}<pre>{{ r.output }}</pre>{% endif %}
+                {% if r.error %}<pre>{{ r.error }}</pre>{% else %}<pre>{{ r.display_output }}</pre>{% endif %}
+                {% if r.output and r.tool_calls %}<h3>Tool calls</h3><pre>{% for c in r.tool_calls %}{{ c.summary() }}
+{% endfor %}</pre>{% endif %}
               </div>
+              {% if r.expected is not none %}
+              <div>
+                <h3>Expected</h3>
+                <pre>{{ r.expected if r.expected is string else (r.expected | tojson(indent=2)) }}</pre>
+              </div>
+              {% endif %}
               <div>
                 <h3>Assertions</h3>
                 {% if r.assertions %}
@@ -199,6 +252,7 @@
   var prompt = document.getElementById("f-prompt");
   var provider = document.getElementById("f-provider");
   var search = document.getElementById("f-search");
+  var tag = document.getElementById("f-tag");
   var count = document.getElementById("f-count");
   var empty = document.getElementById("no-results");
   var status = "all";
@@ -210,6 +264,7 @@
       var ok = (status === "all" || g.dataset.status === status) &&
                (!prompt.value || g.dataset.prompt === prompt.value) &&
                (!provider.value || g.dataset.provider === provider.value) &&
+               (!tag || !tag.value || g.dataset.tags.split(" ").indexOf(tag.value) !== -1) &&
                (!q || g.textContent.toLowerCase().indexOf(q) !== -1);
       g.hidden = !ok;
       if (ok) { shown += 1; }
@@ -225,7 +280,7 @@
       apply();
     });
   });
-  [prompt, provider].forEach(function (el) { el.addEventListener("change", apply); });
+  [prompt, provider, tag].forEach(function (el) { if (el) { el.addEventListener("change", apply); } });
   search.addEventListener("input", apply);
 
   function toggle(row) {

@@ -1,0 +1,360 @@
+version: 1
+interactions:
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot. Use the tools to read or change the user's budget and transactions.\nMonths are written as YYYY-MM. Answer small talk directly, without tools.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "How much did I spend on groceries in March 2026?",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "stream": false,
+          "temperature": 0.0,
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "function": {
+                "description": "Sum or list the user's transactions.",
+                "name": "search_transactions",
+                "parameters": {
+                  "properties": {
+                    "category": {
+                      "description": "e.g. groceries, dining, rent",
+                      "type": "string"
+                    },
+                    "month": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "month"
+                  ],
+                  "type": "object"
+                }
+              },
+              "type": "function"
+            },
+            {
+              "function": {
+                "description": "Set a monthly budget for a category.",
+                "name": "set_budget",
+                "parameters": {
+                  "properties": {
+                    "amount": {
+                      "type": "number"
+                    },
+                    "category": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "amount"
+                  ],
+                  "type": "object"
+                }
+              },
+              "type": "function"
+            },
+            {
+              "function": {
+                "description": "Show this month's budgets and how much is left.",
+                "name": "get_budget_summary",
+                "parameters": {
+                  "properties": {},
+                  "type": "object"
+                }
+              },
+              "type": "function"
+            }
+          ]
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "search_transactions",
+                      "arguments": "{\"category\": \"groceries\", \"month\": \"2026-03\"}"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 230,
+            "completion_tokens": 24,
+            "total_tokens": 254
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 230
+      output_tokens: 24
+      total_tokens: 254
+    recorded_at: '2026-12-10T07:17:55.940598+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot. Use the tools to read or change the user's budget and transactions.\nMonths are written as YYYY-MM. Answer small talk directly, without tools.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Set my dining budget to 300 and then show me this month's budget summary.",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "stream": false,
+          "temperature": 0.0,
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "function": {
+                "description": "Sum or list the user's transactions.",
+                "name": "search_transactions",
+                "parameters": {
+                  "properties": {
+                    "category": {
+                      "description": "e.g. groceries, dining, rent",
+                      "type": "string"
+                    },
+                    "month": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "month"
+                  ],
+                  "type": "object"
+                }
+              },
+              "type": "function"
+            },
+            {
+              "function": {
+                "description": "Set a monthly budget for a category.",
+                "name": "set_budget",
+                "parameters": {
+                  "properties": {
+                    "amount": {
+                      "type": "number"
+                    },
+                    "category": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "amount"
+                  ],
+                  "type": "object"
+                }
+              },
+              "type": "function"
+            },
+            {
+              "function": {
+                "description": "Show this month's budgets and how much is left.",
+                "name": "get_budget_summary",
+                "parameters": {
+                  "properties": {},
+                  "type": "object"
+                }
+              },
+              "type": "function"
+            }
+          ]
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "set_budget",
+                      "arguments": "{\"category\": \"dining\", \"amount\": 300}"
+                    }
+                  },
+                  {
+                    "id": "call_2",
+                    "type": "function",
+                    "function": {
+                      "name": "get_budget_summary",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 230,
+            "completion_tokens": 24,
+            "total_tokens": 254
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 230
+      output_tokens: 24
+      total_tokens: 254
+    recorded_at: '2026-12-10T07:17:55.942932+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot. Use the tools to read or change the user's budget and transactions.\nMonths are written as YYYY-MM. Answer small talk directly, without tools.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Thanks, that's all for today!",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "stream": false,
+          "temperature": 0.0,
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "function": {
+                "description": "Sum or list the user's transactions.",
+                "name": "search_transactions",
+                "parameters": {
+                  "properties": {
+                    "category": {
+                      "description": "e.g. groceries, dining, rent",
+                      "type": "string"
+                    },
+                    "month": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "month"
+                  ],
+                  "type": "object"
+                }
+              },
+              "type": "function"
+            },
+            {
+              "function": {
+                "description": "Set a monthly budget for a category.",
+                "name": "set_budget",
+                "parameters": {
+                  "properties": {
+                    "amount": {
+                      "type": "number"
+                    },
+                    "category": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "amount"
+                  ],
+                  "type": "object"
+                }
+              },
+              "type": "function"
+            },
+            {
+              "function": {
+                "description": "Show this month's budgets and how much is left.",
+                "name": "get_budget_summary",
+                "parameters": {
+                  "properties": {},
+                  "type": "object"
+                }
+              },
+              "type": "function"
+            }
+          ]
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "You're welcome! See you next time."
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 210,
+            "completion_tokens": 9,
+            "total_tokens": 219
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 210
+      output_tokens: 9
+      total_tokens: 219
+    recorded_at: '2026-12-10T07:17:55.946600+00:00'

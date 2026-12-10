@@ -10,15 +10,47 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_CACHE_DIR = Path(".promptcheck") / "cache"
-CACHE_VERSION = 1
+CACHE_VERSION = 2
+_MESSAGE_KEYS = ("role", "content", "tool_calls", "tool_call_id", "name")
 
 
-def cache_key(identity: dict[str, Any], messages: list[dict[str, str]], **params: Any) -> str:
-    """sha256 of the provider identity, messages and sampling params, as canonical JSON."""
+def _digest(text: str) -> str:
+    return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _normalize_content(content: Any) -> Any:
+    """Content with inline ``data:`` image URLs replaced by their sha256 (keys stay small)."""
+    if not isinstance(content, list):
+        return content
+    parts: list[Any] = []
+    for part in content:
+        if isinstance(part, dict) and part.get("type") == "image_url":
+            image = dict(part.get("image_url") or {})
+            url = image.get("url")
+            if isinstance(url, str) and url.startswith("data:"):
+                image["url"] = _digest(url)
+            part = {**part, "image_url": image}
+        parts.append(part)
+    return parts
+
+
+def cache_key(identity: dict[str, Any], messages: list[dict[str, Any]], **params: Any) -> str:
+    """sha256 of the provider identity, messages and request params, as canonical JSON.
+
+    ``params`` covers sampling settings plus ``tools``, ``tool_choice`` and ``response_format``;
+    ``None`` values are ignored. Image bytes are included as a hash, never embedded.
+    """
     normalized = {
         "v": CACHE_VERSION,
         "provider": identity,
-        "messages": [{"role": m["role"], "content": m["content"]} for m in messages],
+        "messages": [
+            {
+                k: (_normalize_content(m[k]) if k == "content" else m[k])
+                for k in _MESSAGE_KEYS
+                if k in m and (k in ("role", "content") or m[k] is not None)
+            }
+            for m in messages
+        ],
         "params": {k: v for k, v in sorted(params.items()) if v is not None},
     }
     blob = json.dumps(normalized, sort_keys=True, ensure_ascii=False, separators=(",", ":"))

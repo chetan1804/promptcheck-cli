@@ -1,0 +1,38 @@
+# Multimodal prompts: images attach to the last user message as image_url parts (local files
+# become base64 data URLs; png, jpg/jpeg, webp and gif). Use a vision model such as
+# llama3.2-vision with Ollama. The mock provider ignores images, so `--provider mock` runs
+# anywhere.
+#
+#   promptcheck run examples/receipt-images/receipts.promptcheck.yaml --provider mock
+description: Receipt reading with images
+prompts:
+  extract: |
+    Read the attached receipt image and reply with JSON only:
+    {"merchant": "<name>", "total": <number>, "currency": "<ISO code>"}
+    Hint from the user: {{ hint }}
+
+providers:
+  - id: ollama
+    base_url: http://localhost:11434/v1
+    model: llama3.2
+  - id: mock
+    type: mock
+    responses:
+      - match: "corner shop"
+        output: '{"merchant": "Corner Shop", "total": 12.4, "currency": "EUR"}'
+
+defaults:
+  images: [images/receipt.png]       # added to every case (cases can add more)
+  assert:
+    - type: json_valid
+    - type: json_path
+      path: $.currency
+      regex: "^[A-Z]{3}$"
+
+tests:
+  - description: corner shop receipt
+    vars: {hint: "It is from the corner shop."}
+    expected: 12.4
+    assert:
+      - {type: json_path, path: $.total, approx: {value: "{{ expected }}", tolerance: 0.01}}
+      - {type: json_path, path: $.merchant, regex: "(?i)corner"}

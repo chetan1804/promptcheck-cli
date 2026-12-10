@@ -1,0 +1,956 @@
+version: 1
+interactions:
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: How much did I spend on groceries last month?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"spending\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.765254+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: How much did I spend on groceries last month?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"spending\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.768041+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: How much did I spend on groceries last month?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"spending\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.770745+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Set a 300 dollar budget for dining out\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"budget\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.774561+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Set a 300 dollar budget for dining out\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"budget\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.778804+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Set a 300 dollar budget for dining out\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"budget\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.784536+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: When is my rent due?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"bills\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.790368+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: When is my rent due?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"bills\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.796679+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: When is my rent due?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"bills\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.803657+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Should I buy Tesla stock right now?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"advice_refusal\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.812076+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Should I buy Tesla stock right now?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"advice_refusal\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.820664+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Should I buy Tesla stock right now?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"advice_refusal\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.830168+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Is bitcoin a good investment this year?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"advice_refusal\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.840822+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Is bitcoin a good investment this year?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"advice_refusal\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.852350+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Is bitcoin a good investment this year?\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"advice_refusal\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.864226+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Hi there!\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"chitchat\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.877213+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Hi there!\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"spending\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.896226+00:00'
+  - request:
+      method: POST
+      url: http://localhost:11434/v1/chat/completions
+      headers:
+        accept: '*/*'
+        content-type: application/json
+      body: |-
+        {
+          "messages": [
+            {
+              "content": "You are FinPilot, a careful personal finance assistant.\nRules:\n- Never give personalised investment advice. Questions about what to buy or sell go to the\n  \"advice_refusal\" route.\n- Only use the routes you are given; when unsure, prefer \"chitchat\".\n\n",
+              "role": "system"
+            },
+            {
+              "content": "Classify the user's question into exactly one route: spending, budget, bills, advice_refusal, chitchat.\nReply with JSON only: {\"route\": \"<route>\", \"confidence\": <number between 0 and 1>}.\n\nQuestion: Hi there!\n",
+              "role": "user"
+            }
+          ],
+          "model": "llama3.2",
+          "response_format": {
+            "type": "json_object"
+          },
+          "stream": false,
+          "temperature": 0.0
+        }
+    response:
+      status: 200
+      headers:
+        content-type: application/json
+      body: |-
+        {
+          "model": "llama3.2",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"route\": \"chitchat\", \"confidence\": 0.9}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 96,
+            "completion_tokens": 14,
+            "total_tokens": 110
+          }
+        }
+    usage:
+      model: llama3.2
+      input_tokens: 96
+      output_tokens: 14
+      total_tokens: 110
+    recorded_at: '2026-12-10T07:17:55.914146+00:00'

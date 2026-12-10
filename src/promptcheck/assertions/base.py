@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import inspect
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, TypeAlias
 
 from pydantic import BaseModel, ConfigDict, Field
 
-Messages: TypeAlias = list[dict[str, str]]
+from promptcheck.template import is_templated, render_value
+from promptcheck.types import CompletionResponse, Message
+
+Messages: TypeAlias = list[Message]
 JudgeFn: TypeAlias = Callable[[str | None, Messages], Awaitable[str]]
 """Sends ``messages`` to a judge provider (``None`` = the default) and returns its reply."""
 
@@ -57,6 +60,11 @@ class AssertionContext:
     test_description: str = ""
     judge: JudgeFn | None = None
     judge_threshold: float = 4.0
+    response: CompletionResponse | None = None
+    """The full provider response: ``tool_calls``, ``usage``, ``cost_usd`` and ``raw``."""
+    expected: Any = None
+    """The case's ``expected`` value, if it has one."""
+    tags: list[str] = field(default_factory=list)
 
 
 AssertionReturn: TypeAlias = AssertionResult | bool
@@ -128,6 +136,48 @@ def get_assertion(name: str) -> RegisteredAssertion:
 def available_assertions() -> dict[str, RegisteredAssertion]:
     """Return a copy of the registry, keyed by assertion type."""
     return dict(sorted(_REGISTRY.items()))
+
+
+def spec_is_templated(spec: AssertionSpec) -> bool:
+    """True if any option (besides ``type``) contains ``{{`` or ``{%``."""
+    data = spec.model_dump()
+    data.pop("type", None)
+    return is_templated(data)
+
+
+def render_spec(spec: AssertionSpec, variables: Mapping[str, Any]) -> AssertionSpec:
+    """Render templated option values with the case variables, then run the type's validator.
+
+    A value that is a single ``{{ expression }}`` keeps its native type (so ``equals: "{{
+    expected }}"`` can compare numbers). If the assertion type rejects that, for example
+    ``contains`` with a number, the options are rendered again as plain text.
+
+    Raises:
+        TemplateRenderError: if an option cannot be rendered.
+        ValueError: if the rendered options are invalid for the assertion type.
+    """
+    if not spec_is_templated(spec):
+        return spec
+    data = spec.model_dump()
+    registered = _REGISTRY.get(spec.type)
+
+    def build(native: bool) -> AssertionSpec:
+        rendered = {
+            k: v if k == "type" else render_value(v, variables, native=native)
+            for k, v in data.items()
+        }
+        result = AssertionSpec.model_validate(rendered)
+        if registered is not None and registered.validator is not None:
+            registered.validator(result)
+        return result
+
+    try:
+        return build(native=True)
+    except ValueError as first:  # includes pydantic's ValidationError
+        try:
+            return build(native=False)
+        except ValueError:
+            raise first from None
 
 
 async def evaluate_assertion(
