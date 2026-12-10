@@ -221,3 +221,14 @@ def test_pytest_replay_options(pytester: pytest.Pytester, recorded: Path) -> Non
     )
     result.assert_outcomes(failed=2)
     result.stdout.fnmatch_lines(["*promptcheck could not run router.promptcheck.yaml*replay miss*"])
+
+
+def test_cli_errors_are_not_hard_wrapped(recorded: Path) -> None:
+    """Long paths (e.g. Windows temp dirs) must not split the message or the suggested command."""
+    deep = recorded.parent / ("very-long-directory-name-" * 4) / "cassettes"
+    args = ["run", str(recorded), "--replay-mode", "replay", "--cassette-dir", str(deep)]
+    result = cli.invoke(app, args)
+    assert result.exit_code == 2
+    first_line = result.output.strip().splitlines()[0]
+    assert str(deep) in first_line
+    assert "--replay-mode record" in result.output

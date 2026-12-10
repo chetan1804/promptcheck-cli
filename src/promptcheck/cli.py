@@ -76,7 +76,7 @@ def main(
 
 
 def _fail(message: object, code: int = 2) -> NoReturn:
-    err_console.print(f"[bold red]error:[/] {message}", highlight=False)
+    err_console.print(f"[bold red]error:[/] {message}", highlight=False, soft_wrap=True)
     raise typer.Exit(code)
 
 
@@ -211,7 +211,7 @@ def init(
     try:
         written = write_example(directory, force=force)
     except FileExistsError as exc:
-        err_console.print(f"[bold red]error:[/] {exc}")
+        err_console.print(f"[bold red]error:[/] {exc}", soft_wrap=True)
         raise typer.Exit(1) from None
     for path in written:
         console.print(f"[green]created[/] {path}")
@@ -233,7 +233,7 @@ def validate(suites: SuitesArg) -> None:
         try:
             loaded = load_suite(path)
         except ConfigError as exc:
-            err_console.print(f"[bold red]error:[/] {exc}", highlight=False)
+            err_console.print(f"[bold red]error:[/] {exc}", highlight=False, soft_wrap=True)
             failed = True
             continue
         problems = check_rendering(loaded)
@@ -242,9 +242,10 @@ def validate(suites: SuitesArg) -> None:
             err_console.print(
                 f"[bold red]error:[/] {path}: {len(problems)} rendering problem(s):",
                 highlight=False,
+                soft_wrap=True,
             )
             for problem in problems:
-                err_console.print(f"  - {problem}", highlight=False)
+                err_console.print(f"  - {problem}", highlight=False, soft_wrap=True)
             continue
         runs = len(loaded.prompts) * len(loaded.providers) * len(loaded.tests)
         console.print(
